@@ -1,0 +1,1 @@
+Add in discussion of app design and explanations of how features were implemented. Also include process flow especially for loading in images
