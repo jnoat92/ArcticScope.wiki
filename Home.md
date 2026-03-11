@@ -15,3 +15,11 @@ The application allows you to:
 * Draw polygon annotations to highlight regions where the model prediction is incorrect
 * Can handle both Earth and sensor geometry
 * **Note: The current model should be used on σ⁰ calibrated SAR images in dB, preferably without re-projection to prevent prediction artifacts**
+
+# Requirements
+* Operating System: Windows 10 or Windows 11
+* No Python installation required if using executable (application runs as a standalone executable)
+* Recommended screen resolution: 1920 × 1080 or higher
+* Recommended memory: 32 GB or higher
+* Minimum memory: 16 GB
+
