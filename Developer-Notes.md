@@ -77,8 +77,25 @@ Run prediction model
 Load existing annotation - Look for same folder name as chosen scene in 'Custom_Annotation' folder
 ```
 # Functions Deep Dive
+This section will explain some of the functions on a lower level to help users understand the logic behind the app.
 
 ## Handling SAR Scenes
+The required files for the app is a `.img` or `.tif` file for the image and a `.xml` for associated metadata. The key information found in the `.xml` file are namely:
+```
+productId
+sampledPixelSpacing
+sampledLineSpacing
+geolocationGrid
+  imageTiePoint
+    imageCoordinate
+      line
+      pixel
+    geodeticCoordinate
+      latitude
+      longitude
+``` 
+
+Ensure that the `.img` or `.tif` file has two bands (HH and HV)
 
 ### Scaling earth/sensor geometry
 
