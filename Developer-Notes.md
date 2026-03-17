@@ -172,6 +172,7 @@ reproject(
 Similar idea to the earth geometry reprojection.
 
 ### Land masks for earth and sensor geometries
+`build_land_masks_earth_geometry(shp_path, rcm_product) -> dict`
 
 ***
 
