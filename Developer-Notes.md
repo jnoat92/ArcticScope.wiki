@@ -68,6 +68,11 @@ Running the prediction model
 Retrieve model from model folder
 ↓
 Run prediction model
+- Min-max normalize HH, HV stack using only valid pixels
+- Create tensor from numpy array
+- Forward model committee - run an ensemble of segmentation models by averaging logits
+- Fill in land mask and nan values as while (255, 255, 255)
+- Generate boundaries (first convert to grayscale)
 ↓
-Load existing annotation 
+Load existing annotation - Look for same folder name as chosen scene in 'Custom_Annotation' folder
 ```
