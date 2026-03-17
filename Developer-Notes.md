@@ -76,3 +76,8 @@ Run prediction model
 ↓
 Load existing annotation - Look for same folder name as chosen scene in 'Custom_Annotation' folder
 ```
+Functions to deep dive into:
+- geocoords
+- local segmentation (running, flood fill, boundaries)
+- land masks
+- 
