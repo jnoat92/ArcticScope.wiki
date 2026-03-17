@@ -76,13 +76,29 @@ Run prediction model
 ↓
 Load existing annotation - Look for same folder name as chosen scene in 'Custom_Annotation' folder
 ```
-Functions to deep dive into:
-- scaling earth/sensor geometry
-- geocoords
-- land masks for both earth and sensor
-- drawing polygons (how these are stored and used later in annotate)
-- local segmentation (running, flood fill, boundaries)
-- refresh view
-- Contrast and brightness implementation
-- left click and double click
-- undo and redo
+# Functions Deep Dive
+
+## Handling SAR Scenes
+
+### Scaling earth/sensor geometry
+
+### Geo coords
+
+### Land masks for earth and sensor geometries
+
+## View Related Functions
+
+### Refreshing view
+
+### Contrast and brightness implementation
+
+## Annotation Related Functions
+
+### Drawing polygons 
+(how these are stored and used later in annotate)
+
+### Local unsupervised segmentation (running, flood fill, boundaries)
+
+### Left click and double left click
+
+### Undo and redo
