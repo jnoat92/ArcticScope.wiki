@@ -44,3 +44,30 @@ For more details please refer to the comments in the code.
 ├───README.md
 └───requirements.txt
 ```
+## Process flows
+### Loading a SAR scene
+Upon start up of the app, the user will be asked to choose a folder containing the necessary files for the SAR scene. Once the user picks the file the following steps are taken in the program.
+```
+Load image and supporting files (load_rcm_product())
+↓
+Scale to required size (currently 200m) (scale_hh_hv())
+↓
+Build land masks
+↓
+Normalize and prepare images - gives geocords and histogram for contrast in addition to the images
+↓
+Build tiepoint grid interpolator if in sensor geometry (no transformer unlike earth geometry so use interpolation for lat/lon coords)
+↓
+Create colour composites (HH, HH, HV) and (HH, HV, HV) (layer_imagery())
+↓
+Load prediction - will be expanded upon below
+```
+### Load and run prediction model
+Running the prediction model 
+```
+Retrieve model from model folder
+↓
+Run prediction model
+↓
+Load existing annotation 
+```
