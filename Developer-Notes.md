@@ -171,18 +171,19 @@ reproject(
 ```
 Similar idea to the earth geometry reprojection.
 
-***
-
-### Geo coords
-Earth and sensor
-
 ### Land masks for earth and sensor geometries
+
+***
 
 ## View Related Functions
 
 ### Refreshing view
 
 ### Contrast and brightness implementation
+
+### Geo coordinates (lat/lon on mouse hover)
+
+***
 
 ## Annotation Related Functions
 
