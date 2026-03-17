@@ -4,6 +4,7 @@ This section will explain the folder structure and the process flow of various e
 For more details please refer to the comments in the code.
 
 ## Folder Structure
+```
 ├───app
 │   ├───state.py
 │   └───visualizer.py
@@ -42,3 +43,4 @@ For more details please refer to the comments in the code.
 ├───main.py
 ├───README.md
 └───requirements.txt
+```
