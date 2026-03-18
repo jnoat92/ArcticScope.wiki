@@ -179,10 +179,16 @@ Similar idea to the earth geometry reprojection.
 ## View Related Functions
 
 ### Refreshing view
+Comprised of three major steps:
+1. Crop and resize image
+2. Set overlay
+3. Display image
 
 ### Contrast and brightness implementation
+Level is controlled by user, defaults are 0 for contrast and 50% for brightness
 
 ### Geo coordinates (lat/lon on mouse hover)
+Displays the geographics coordinates in both decimal degrees (DD) and degrees, minutes, seconds (DMS) format.
 
 ***
 
