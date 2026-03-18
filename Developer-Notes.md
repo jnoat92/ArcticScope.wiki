@@ -176,7 +176,7 @@ Similar idea to the earth geometry reprojection.
 
 ***
 
-## View Related Functions
+## Canvas View Related Functions
 
 ### Refreshing view
 Comprised of three major steps:
