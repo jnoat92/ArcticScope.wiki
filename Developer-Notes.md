@@ -211,9 +211,14 @@ For both Earth and sensor geometry the result will be latitude and longitude in 
 ***
 
 ## Annotation Related Functions
+The following functions pertain to use when the annotation panel is open.
 
-### Drawing polygons 
-(how these are stored and used later in annotate)
+### Drawing polygons
+There are two different ways to draw polygons, rectangle or polygon selection. They are all stored in the same way with `polygon_points_img_coor` storing the corner points of the polygon, `selected_polygon_area_idx` storing the coordinates for all the points enclosed by the polygon
+
+For rectangle selection, the app will start drawing on left click and the polygon will be created upon left click release. When the left click gets released the app uses the start coordinate (first left click) and the coordinates where the user releases the click to generate the corners of the rectangle. The coordinates are then scaled to the original image coordinates and `_finish_polygon()` is called to store the polygon.
+
+
 
 ### Local unsupervised segmentation (running, flood fill, boundaries)
 
