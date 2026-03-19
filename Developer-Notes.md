@@ -151,7 +151,7 @@ This transformer will be used to calculate the latitude and longitude on mouse h
 
 1. **Set up inputs for reprojection**
 
-Use range spacing, azimuth spacing, and target spacing to retrieve the destination width and height. Also create affine transforms for the source and destination. Treat the sensor grid as a planar metric grid (not Earth), but still define transforms in meters.
+We use range spacing, azimuth spacing, and target spacing to retrieve the destination width and height. We then create affine transforms for the source and destination. For sensor geometry we treat the sensor grid as a planar metric grid (not Earth), but still define transforms in meters.
 
 Since we don't have transforms from the data we can create a dummy crs to satisfy rasterio/gdal as `src_crs == dst_crs` anyways.
 
@@ -185,10 +185,28 @@ Comprised of three major steps:
 3. Display image
 
 ### Contrast and brightness implementation
-Level is controlled by user, defaults are 0 for contrast and 50% for brightness
+Level is controlled by the user using a slider found on the left panel, defaults are 0 for contrast and 50% for brightness. Both contrast and brightness is only applied on the actual scene and not on the prediction overlay.
+
+#### Contrast
+Contrast related functions are stored in the `core\contrast_handler.py` file
+
+When we load in the SAR scene, one of the steps consists of computing a histogram from 0 to 255 for all channels, we also store the number of valid pixels as the image may contain null values. 
+
+When the user moves the slider (ranges from 0 to 0.25), the function `enhance_outlier_slider()` gets called. This function will calculate the upper and lower threshold for the quantiles. Using those values the float quantile in [0, 255] with within-bin linear interpolation is returned using `quantile_from_hist_linear()` and used in `build_lut_u8()` to build a lookup table (lut). It will clip the histogram at the upper and lower quantile values and then stretch the histogram to fill the [0, 255] range. Finally the updated image is constructed using the lut.
+
+#### Brightness
+Brightness is applied by increasing/decreasing the pixel value depending on the slider position.
 
 ### Geo coordinates (lat/lon on mouse hover)
-Displays the geographics coordinates in both decimal degrees (DD) and degrees, minutes, seconds (DMS) format.
+Displays the geographic coordinates in both decimal degrees (DD) and degrees, minutes, seconds (DMS) format.
+
+As both Earth and sensor geometry are supported in the tool there are two ways we calculate the geographic coordinates.
+
+For Earth geometry, we have computed the transform when we loaded the image. Then we convert the downscaled image coordinates to the original image coordinates. Then the coordinates are transformed using the transformer to the corresponding geographic coordinates.
+
+For sensor geometry, we have to use the tie points to interpolate the geographics coordinates. We first convert the pixel coordinates from the down sampled image to the original image using bilinear scaling then we call `make_pix2ll()` a function we defined when we loaded in the SAR scene. This function will map the pixel coordinate to geographic coordinates using bilinear interpolation on the provided tie point grid.
+
+For both Earth and sensor geometry the result will be latitude and longitude in a DD format. These values are passed to a converter function that converts it to DMS. Both DD and DMS coordinates are shown in the app.
 
 ***
 
