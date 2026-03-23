@@ -20,6 +20,6 @@ The application allows you to:
 * Operating System: Windows 10 or Windows 11
 * No Python installation required if using executable (application runs as a standalone executable)
 * Recommended screen resolution: 1920 × 1080 or higher
-* Recommended memory: 32 GB or higher
-* Minimum memory: 16 GB
+* Recommended memory: 48 GB or higher
+* Minimum memory: 32 GB
 
