@@ -80,7 +80,7 @@ Load existing annotation - Look for same folder name as chosen scene in 'Custom_
 ***
 
 # Functions Deep Dive
-This section will explain some of the functions on a lower level to help users understand the logic behind the app.
+This section will explain some of the functions to help users understand the logic behind the app.
 
 ## Handling SAR Scenes
 The required files for the app is a `.img` or `.tif` file for the image and a `.xml` for associated metadata. The key information found in the `.xml` file are namely:
@@ -265,8 +265,18 @@ Boolean land mask with the same shape as the SAR image:
 ### Refreshing view
 Comprised of three major steps:
 1. Crop and resize image
+- First get the zoomed region by obtaining the image coordinates of the viewport and clamp those values to image bounds.
+- Crop the image arrays (prediction, img, boundmask, landmask, nan_mask) based on the bounded values.
+- Get the canvas display size using the bounds and zoom factor.
+- Resize the image arrays to the updated canvas display size. For boundmask, use `binary_dilation` from `skimage.morphology` to make it more visible at lower zoom levels.
+- Adjust the canvas position to ensure it is centered correctly using the offset values and zoom factor.
+- Apply brightness to the image, this part is parallalized using numba as we adjust each value accordingly.
+- If local segmentation is on then crop and resize that as well
+- Returns: resized image arrays and canvas position
 2. Set overlay
+- Set the overlay for the current scene based on the current predictions, boundaries, landmask, local seg, and opacity.
 3. Display image
+- Display the current image with overlay on the canvas by converting the image. `self.tk_image = ImageTk.PhotoImage(Image.fromarray(image))`
 
 ### Contrast and brightness implementation
 Level is controlled by the user using a slider found on the left panel, defaults are 0 for contrast and 50% for brightness. Both contrast and brightness is only applied on the actual scene and not on the prediction overlay.
@@ -302,10 +312,46 @@ There are two different ways to draw polygons, rectangle or polygon selection. T
 
 For rectangle selection, the app will start drawing on left click and the polygon will be created upon left click release. When the left click gets released the app uses the start coordinate (first left click) and the coordinates where the user releases the click to generate the corners of the rectangle. The coordinates are then scaled to the original image coordinates and `_finish_polygon()` is called to store the polygon.
 
-
-
 ### Local unsupervised segmentation (running, flood fill, boundaries)
+The idea behind local unsupervised segmentation is to provide users with an way to generate polygons that follow natural contours without needing to manually draw using polygon points.
+
+For the segmentation we use IRGS, an algorithm developed in-house and accessed using an in-house library called `magic`.
+
+To perform the segmentation, the user has the option to run on the HH or HV channel and adjust the granularity. The user selects a rectangular area to run the segmentation model which gets passed to `run_local_segmentation`.
+
+In that function the following is performed:
+1. Create a np array of the local segmentation area and a mask for the land and nan areas within the selected area.
+2. Run IRGS on the selected area, passing in the area, number of classes (granularity), number of iterations, and mask.
+- IRGS will return a labeled array with integers denoting pixel classes and a boundaries array comprised of -1 and 1 where -1 denotes a boundary.
+3. Remove edge touching polygons to only show polygons that follow natural boundaries found in the image, used to avoid polygons with straight sides due to the edge of the user selected area.
+- In order to find the polygons that touch the border a flood-fill algorithm is used and converted to numba `erase_edge_touching_polygons_numba`. It changes the labels of the polygons that touch the border to the background value (default=-1), leaving just the fully natural polygons.
+- The boundaries are altered using `one_pixel_boundaries` to ensure that the boundaries are all only 1-pixel thick. This is done by going through the output of the flood-fill algorithm and marking a pixel as a boundary if it differs from its right or down neighbour. The boundary pixel belongs to the current pixel (top/left side) to avoid double counting and thus leaving a thicker boundary line.
+4. Refresh view to show the local segmentation mask
 
 ### Left click and double left click
+When the annotation panel is open, several user actions can be performed using left click or double left click depending on the annotation mode.
+
+#### Left click
+- While no special mode is enabled the left click functions as before with panning if the user click and drags and zoom to selection if that is enabled.
+- If the user selects draw a polygon, left click will put a polygon point where the user clicked.
+- If the user selects draw a rectangle, left click and drag will create a rectangle with the starting point being where the user initially clicked.
+- If the user selects the local segmentation option, left click and drag will create a rectangle which will be the area where the algorithm will run
+- If the user is in "fill" mode (can be entered by right clicking one of the labels not in the dropdown), left click will select a polygon and left clicking the polygon again will label it.
+
+#### Double left click
+- Double left click performs no action unless the annotation panel is open.
+- When the annotation panel is open, double clicking a polygon will select it if no special mode is chosen.
+- In "fill" mode, double clicking a polygon will select and fill that polygon with the chosen label, providing a smooth and quick way to label polygons of the same type (ice/water/unknown).
+
+Note: When the annotation panel is open, a delay is enabled when left clicking to check if the user has double clicked or single clicked. This may result in a delay when panning. A flag is used to keep track if the user has double clicked.
 
 ### Undo and redo
+Undo and redo functions are incorporated by storing the polygon area and colors of the pixels in a stack. The limit in the stack is 25.
+
+#### Undo (`Ctrl+z`)
+- When the user labels a polygon the previous state of the polygon area is saved and appended to the stack (also applied for any actions redone).
+- Pressing `Ctrl-z` or the button in the annotation panel will pop the most recent polygon area and revert the label back to what it was previously.
+
+#### Redo (`Ctrl+y` or `Ctrl+Shift+Z`)
+- When the user undoes an action, the undone action will get put onto the redo stack.
+- Pressing `Ctrl+y` or `Ctrl+Shift+Z` or the button in the annotation panel will pop the most recent polygon area from the redo stack and revert the area back to before the undo action.
