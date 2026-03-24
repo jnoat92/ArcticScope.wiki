@@ -140,7 +140,7 @@ reproject(
 ```
 Note: hh_200m is allocated based on `dst_height` and `dst_weight`.
 
-For HV the inputs are the same except for the source and src_nodata which would be `rcm_data["hv"]` and 'rcm_data["nodata_hv"] respectively.
+For HV the inputs are the same except for the source and src_nodata which would be `rcm_data["hv"]` and 'rcm_data["nodata_hv"]` respectively.
 
 3. **Create a transformer for geocoding**
 
