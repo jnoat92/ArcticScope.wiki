@@ -71,7 +71,7 @@ Run prediction model
 - Min-max normalize HH, HV stack using only valid pixels
 - Create tensor from numpy array
 - Forward model committee - run an ensemble of segmentation models by averaging logits
-- Fill in land mask and nan values as while (255, 255, 255)
+- Fill in land mask and nan values as white (255, 255, 255)
 - Generate boundaries (first convert to grayscale)
 ↓
 Load existing annotation - Look for same folder name as chosen scene in 'Custom_Annotation' folder
@@ -346,7 +346,7 @@ When the annotation panel is open, several user actions can be performed using l
 Note: When the annotation panel is open, a delay is enabled when left clicking to check if the user has double clicked or single clicked. This may result in a delay when panning. A flag is used to keep track if the user has double clicked.
 
 ### Undo and redo
-Undo and redo functions are incorporated by storing the polygon area and colors of the pixels in a stack. The limit in the stack is 25.
+Undo and redo functions are incorporated by storing the polygon area and colors of the pixels in a stack. The limit in the stack is 25 actions.
 
 #### Undo (`Ctrl+z`)
 - When the user labels a polygon the previous state of the polygon area is saved and appended to the stack (also applied for any actions redone).
