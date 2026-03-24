@@ -109,7 +109,7 @@ Notable external functions/libraries:
 
 The process to handle earth geometry and sensor geometry is different so two separate functions were created.
 #### For earth geometry
-`scale_hh_hv_earth_geometry(rcm_data, target_spacing_m) -> dict`
+`scale_hh_hv_earth_geometry`
 
 1. **Calculate the target transform and shape**
 ```
@@ -169,10 +169,94 @@ reproject(
         dst_nodata=np.nan,
 )
 ```
-Similar idea to the earth geometry reprojection.
+Similar idea to the Earth geometry reprojection.
 
-### Land masks for earth and sensor geometries
-`build_land_masks_earth_geometry(shp_path, rcm_product) -> dict`
+### Land masks for Earth and sensor geometries
+#### For Earth geometry
+`build_land_masks_earth_geometry`
+
+Generate a land mask aligned to a SAR image grid using a vector shapefile of ocean polygons.
+
+This function rasterizes ocean geometries from a shapefile into the pixel grid of an RCM (RADARSAT Constellation Mission) product and returns the inverse as a land mask.
+
+**Workflow:**
+1. Load ocean polygons from the provided shapefile.
+2. Reproject the shapefile geometries to match the SAR product CRS.
+3. Clip geometries to the SAR image bounding box to reduce computation.
+4. Merge all intersecting polygons into a single geometry.
+5. Rasterize the merged geometry into the SAR grid using the provided affine transform.
+6. Invert the rasterized ocean mask to produce a land mask.
+
+**Args:**
+
+shp_path (str):
+- File path to a vector shapefile containing ocean polygons.
+- Shapefile polygons represent OCEAN (ocean=1)
+
+rcm_product (dict), Dictionary containing SAR image metadata and data. Required keys:
+- "hh" (np.ndarray): SAR image array used to define output shape.
+- "src_transform" (Affine): Affine transform mapping pixels to coordinates.
+- "src_crs" (CRS): Coordinate reference system of the SAR image.
+- "src_bounds" (BoundingBox): Spatial extent of the SAR image.
+- "folder_name" (str): Identifier used for logging/debugging.
+
+**Returns** np.ndarray:
+
+Boolean land mask with the same shape as the SAR image:
+- True  → land
+- False → ocean or non-land regions
+
+Returns None if no shapefile geometries intersect the SAR bounding box.
+
+**Notes:**
+- The shapefile is assumed to represent ocean regions. Land is computed as the inverse of the rasterized ocean mask.
+- Rasterization uses `all_touched=True`, meaning any pixel touched by an ocean polygon will be marked as ocean.
+- Accuracy depends on CRS alignment and resolution of the input data.
+- Performance is improved by clipping geometries to the SAR bounding box before rasterization.
+
+#### For sensor geometry
+`build_land_mask_sensor_geometry`
+
+Goal is to build a high-accuracy land mask for an RCM image in sensor geometry
+
+**Workflow**
+1. Geocode SAR image to EPSG:3413 at chosen resolution.
+- Using `geocode_hh_to_3413_in_memory` to create an intermediate raster in map geometry at the requested resolution.
+- Result used only to rasterize ocean polygons cleanly
+2. Rasterize ocean shapefile onto that projected grid.
+- Using `ocean_mask_on_geocoded_grid_fast` to reproject shapefile to EPSG:3413, clip to raster bounds, optionally simplify coastline, and then rasterize into binary ocean mask.
+3. Resample ocean mask back to sensor grid using bilinear interpolation.
+- Using `ocean_mask_back_to_sensor_bilinear` for each sensor pixel: interpolate lon/lat from tie-point grid, project to EPSG:3413, sample ocean_3413 using bilinear interpolation, and apply threshold to obtain boolean mask.
+4. Invert to obtain land mask.
+- `land_mask = ~ocean_sensor`
+
+**Args:**
+
+rcm_product (dict):
+- Output from load_rcm_product (must contain hh + tie arrays).
+
+shp_path (str):
+- Path to ocean shapefile (polygons represent ocean).
+
+mask_res_m (float):
+- Intermediate projected raster resolution in meters.
+- Smaller = sharper coastline but larger intermediate raster.
+
+simplify_m (float):
+- Optional coastline simplification tolerance (meters).
+- Use 0 for maximum accuracy
+
+threshold (float):
+- Threshold applied after bilinear resampling (default = 0.5).
+
+chunk_rows (int):
+- Number of sensor rows process per chunk to control memory usage.
+
+**Returns** np.ndarray:
+
+Boolean land mask with the same shape as the SAR image:
+- True  → land
+- False → ocean or non-land regions
 
 ***
 
