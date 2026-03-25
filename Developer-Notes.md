@@ -325,7 +325,7 @@ In that function the following is performed:
 - IRGS will return a labeled array with integers denoting pixel classes and a boundaries array comprised of -1 and 1 where -1 denotes a boundary.
 3. Remove edge touching polygons to only show polygons that follow natural boundaries found in the image, used to avoid polygons with straight sides due to the edge of the user selected area.
 - In order to find the polygons that touch the border a flood-fill algorithm is used and converted to numba `erase_edge_touching_polygons_numba`. It changes the labels of the polygons that touch the border to the background value (default=-1), leaving just the fully natural polygons.
-- The boundaries are altered using `one_pixel_boundaries` to ensure that the boundaries are all only 1-pixel thick. This is done by going through the output of the flood-fill algorithm and marking a pixel as a boundary if it differs from its right or down neighbour. The boundary pixel belongs to the current pixel (top/left side) to avoid double counting and thus leaving a thicker boundary line.
+- The boundaries are altered using `one_pixel_boundaries` to ensure that the boundaries are all only 1-pixel thick. This is done by going through the output of the flood-fill algorithm and marking a pixel as a boundary if it differs from its right or down neighbour. The boundary pixel belongs to the current pixel (top/left side) to avoid double counting. This leaves a 1 pixel thick boundary line.
 4. Refresh view to show the local segmentation mask
 
 ### Left click and double left click
