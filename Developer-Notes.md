@@ -6,8 +6,17 @@ For more details please refer to the comments in the code.
 ## Folder Structure
 ```
 ├───app
+│   ├───dependencies.py
 │   ├───state.py
 │   └───visualizer.py
+├───controllers
+│   ├───annotation_controller.py
+│   ├───canvas_events_controller.py
+│   ├───display_controller.py
+│   ├───image_controls_controller.py
+│   ├───local_seg_controller.py
+│   ├───scene_controller.py
+│   └───zoom_controller.py
 ├───core
 │   ├───contrast_handler.py
 │   ├───io.py
@@ -33,11 +42,12 @@ For more details please refer to the comments in the code.
 │   │       ├───unet_model.py
 │   │       └───unet_parts.py
 │   ├───model_helper.py
-│   └───Unet_model_12_.pt <-- Can be changed by user
+│   └───Unet_model_12_.pt
 ├───ui
 │   ├───annotation.py
 │   ├───evaluation.py
-│   └───minimap.py
+│   ├───minimap.py
+│   └───visualizer_layout.py
 ├───ArcticScope_User_Manual.pdf
 ├───create_executable.bat
 ├───main.py
