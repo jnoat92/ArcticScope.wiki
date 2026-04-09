@@ -124,14 +124,16 @@ The process to handle earth geometry and sensor geometry is different so two sep
 1. **Calculate the target transform and shape**
 ```
 dst_transform, dst_width, dst_height = calculate_default_transform(
-        rcm_data["src_crs"],
-        rcm_data["src_crs"],
-        rcm_data["hh"].shape[1],    # cols,
-        rcm_data["hh"].shape[0],    # rows,
-        *rcm_data["src_bounds"],
+        rcm_data["src_crs"],        # source CRS
+        rcm_data["src_crs"],        # destination CRS
+        rcm_data["hh"].shape[1],    # cols (width)
+        rcm_data["hh"].shape[0],    # rows (height)
+        *rcm_data["src_bounds"],    # *bounds
         resolution=target_spacing_m
 )
 ```
+The above code calls the `calculate_default_transform()` function from the `rasterio` library. This function will determine the optimal resolution and transform for the destination raster.
+
 Note: Using "hh" as both "hh" and "hv" have the same shape.
 
 2. **Resample HH and HV**
@@ -148,13 +150,15 @@ reproject(
         dst_nodata=np.nan
 )
 ```
+The `reproject()` function from the `rasterio` library maps the pixels of the destination raster with the destination CRS and transform to the pixels of the source image with a different CRS and transform. In this case the destination raster `hh_200m` (scaled down image) gets mapped to `rcm_data["hh"]` which is the original image.
+
 Note: hh_200m is allocated based on `dst_height` and `dst_weight`.
 
 For HV the inputs are the same except for the source and src_nodata which would be `rcm_data["hv"]` and 'rcm_data["nodata_hv"]` respectively.
 
 3. **Create a transformer for geocoding**
 
-This transformer will be used to calculate the latitude and longitude on mouse hover over the canvas in the app
+`Transformer.from_crs` is used to create a transformer for use later on in the app. This saves us the trouble of recalculating the transform each time. This transformer will be used to calculate the latitude and longitude on mouse hover over the canvas in the app. The pixel coordinate that the mouse is hovering on will be converted first to image coordinates using the scaling values then to the geocoordinate using the transformer.
 
 #### Sensor Geometry
 `scale_hh_hv_sensor_geometry(rcm_data, target_spacing_m, range_spacing_m_key, azimuth_spacing_m_key) -> dict`
